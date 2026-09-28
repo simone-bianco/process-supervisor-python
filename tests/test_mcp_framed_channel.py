@@ -17,7 +17,7 @@ import unittest
 from unittest.mock import patch
 import uuid
 
-from py_laravel_supervisor.framed_channel import FramedStdioChannel, _pipe_available
+from py_laravel_supervisor.framed_channel import FramedStdioChannel, FramedChannelError, _pipe_available
 from py_laravel_supervisor.windows import (
     ManagedWindowsProcess, WindowsProcessError, close_handle, create_job,
     job_active_processes, spawn_process, terminate_job,
@@ -108,8 +108,9 @@ require('readline').createInterface({input:process.stdin}).on('line', line => {
         self.assertGreater(_pipe_available(self.process.stdout_fd), 0)
         self.assertEqual(0, channel.buffered_bytes)
         self.assertTrue(channel._frames.empty())
-        with self.assertRaisesRegex(WindowsProcessError, 'idle'):
+        with self.assertRaises(FramedChannelError) as caught:
             channel.assert_idle()
+        self.assertEqual('unexpected-output', caught.exception.failure_kind)
         self.assertEqual(0, job_active_processes(self.job))
         self.assertTrue(gate.is_set())
 
@@ -123,23 +124,26 @@ require('readline').createInterface({input:process.stdin}).on('line', line => {
                 observed.set(); break
             observed.wait(0.005)
         self.assertTrue(observed.is_set(), 'The partial bytes must actually arrive before the idle assertion.')
-        with self.assertRaisesRegex(WindowsProcessError, 'idle'):
+        with self.assertRaises(FramedChannelError) as caught:
             channel.assert_idle()
+        self.assertEqual('unexpected-output', caught.exception.failure_kind)
         self.assertEqual(0, job_active_processes(self.job))
 
     def test_idle_check_preserves_no_leftover_complete_response_for_the_next_request(self):
         channel = self.start("process.stdin.once('data',()=>process.stdout.write('first\\nsecond\\n'));process.stdin.resume();")
         channel.write(b'{}\n', timeout=2)
         self.assertEqual(b'first\n', channel.read(timeout=2))
-        with self.assertRaisesRegex(WindowsProcessError, 'idle'):
+        with self.assertRaises(FramedChannelError) as caught:
             channel.assert_idle()
+        self.assertEqual('unexpected-output', caught.exception.failure_kind)
         self.assertEqual(0, job_active_processes(self.job))
 
     def test_write_backpressure_enforces_original_deadline_and_kills_only_owned_job(self):
         channel = self.start("setInterval(()=>{},1000);")
         started = time.monotonic()
-        with self.assertRaisesRegex(WindowsProcessError, 'deadline'):
+        with self.assertRaises(FramedChannelError) as caught:
             channel.write(self.frame({'text': 'x' * 200000}), timeout=0.12)
+        self.assertEqual('timeout', caught.exception.failure_kind)
         self.assertLess(time.monotonic() - started, 4)
         self.assertEqual(0, job_active_processes(self.job))
         self.assertTrue(all(not thread.is_alive() for thread in channel._threads))
@@ -147,8 +151,9 @@ require('readline').createInterface({input:process.stdin}).on('line', line => {
     def test_read_timeout_after_successful_notification_write_does_not_replay(self):
         channel = self.start("const fs=require('fs');require('readline').createInterface({input:process.stdin}).on('line',s=>fs.appendFileSync('seen',s+'\\n'));")
         channel.write(b'notification\n', timeout=2)
-        with self.assertRaisesRegex(WindowsProcessError, 'deadline'):
+        with self.assertRaises(FramedChannelError) as caught:
             channel.read(timeout=0.15)
+        self.assertEqual('timeout', caught.exception.failure_kind)
         self.assertEqual('notification\n', (self.state / 'seen').read_text())
         self.assertEqual(0, job_active_processes(self.job))
 

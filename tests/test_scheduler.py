@@ -77,7 +77,7 @@ class SchedulerContractTest(unittest.TestCase):
         return DesiredManifest.from_mapping(
             {
                 "schema_version": 1,
-                "installation_id": "local-gpt-installation-01",
+                "installation_id": "agenticus-mechanicus-installation-01",
                 "revision": 1,
                 "enabled": True,
                 "generated_at": "2026-09-01T10:00:00Z",

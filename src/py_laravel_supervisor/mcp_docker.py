@@ -31,8 +31,8 @@ from .windows import (
 
 _IMAGE_ID = re.compile(r"sha256:[a-f0-9]{64}\Z")
 _HASH = re.compile(r"[a-f0-9]{64}\Z")
-_CONTAINER_NAME = re.compile(r"localgpt-mcp-[a-f0-9]{48}\Z")
-_STATE_VOLUME_NAME = re.compile(r"localgpt-mcp-state-[a-f0-9]{48}\Z")
+_CONTAINER_NAME = re.compile(r"agenticus-mechanicus-mcp-[a-f0-9]{48}\Z")
+_STATE_VOLUME_NAME = re.compile(r"agenticus-mechanicus-mcp-state-[a-f0-9]{48}\Z")
 _STATE_ENV_NAME = re.compile(r"[A-Z][A-Z0-9_]{0,63}\Z")
 _RESERVED_STATE_ENV = re.compile(
     r"(?:NODE_|NPM_|LD_|DYLD_|PATH\Z|HOME\Z|USERPROFILE\Z|TEMP\Z|TMP\Z|APPDATA\Z|LOCALAPPDATA\Z|SYSTEMROOT\Z|WINDIR\Z|MCP_STATE_DIR\Z)",
@@ -48,11 +48,11 @@ _CLI_OUTPUT_LIMIT = 1024 * 1024
 _CLI_STDERR_LIMIT = 64 * 1024
 _CLI_MEMORY_BYTES = 512 * 1024 * 1024
 _MANAGED_CONTAINER_LABEL_KEYS = frozenset({
-    "localgpt.managed",
-    "localgpt.installation_id",
-    "localgpt.subject_id",
-    "localgpt.pin_id",
-    "localgpt.incarnation_id",
+    "agenticus-mechanicus.managed",
+    "agenticus-mechanicus.installation_id",
+    "agenticus-mechanicus.subject_id",
+    "agenticus-mechanicus.pin_id",
+    "agenticus-mechanicus.incarnation_id",
 })
 
 
@@ -90,11 +90,11 @@ class _DockerStatePlan:
     @property
     def labels(self) -> dict[str, str]:
         return {
-            "localgpt.managed": "true",
-            "localgpt.installation_id": self.installation_id,
-            "localgpt.state_domain": self.state_domain,
-            "localgpt.scope": self.scope,
-            "localgpt.owner_key": self.owner_key,
+            "agenticus-mechanicus.managed": "true",
+            "agenticus-mechanicus.installation_id": self.installation_id,
+            "agenticus-mechanicus.state_domain": self.state_domain,
+            "agenticus-mechanicus.scope": self.scope,
+            "agenticus-mechanicus.owner_key": self.owner_key,
         }
 
 
@@ -130,11 +130,11 @@ class _DockerPlan:
     @property
     def managed_labels(self) -> dict[str, str]:
         return {
-            "localgpt.managed": "true",
-            "localgpt.installation_id": self.installation_id,
-            "localgpt.subject_id": self.subject_id,
-            "localgpt.pin_id": self.pin_id,
-            "localgpt.incarnation_id": self.incarnation_id,
+            "agenticus-mechanicus.managed": "true",
+            "agenticus-mechanicus.installation_id": self.installation_id,
+            "agenticus-mechanicus.subject_id": self.subject_id,
+            "agenticus-mechanicus.pin_id": self.pin_id,
+            "agenticus-mechanicus.incarnation_id": self.incarnation_id,
         }
 
     @property
@@ -142,11 +142,11 @@ class _DockerPlan:
         if self.state_volume is None:
             return {}
         return {
-            "localgpt.managed": "true",
-            "localgpt.installation_id": self.installation_id,
-            "localgpt.state_domain": self.state_volume.state_domain,
-            "localgpt.scope": self.state_volume.scope,
-            "localgpt.owner_key": self.state_volume.owner_key,
+            "agenticus-mechanicus.managed": "true",
+            "agenticus-mechanicus.installation_id": self.installation_id,
+            "agenticus-mechanicus.state_domain": self.state_volume.state_domain,
+            "agenticus-mechanicus.scope": self.state_volume.scope,
+            "agenticus-mechanicus.owner_key": self.state_volume.owner_key,
         }
 
 
@@ -798,8 +798,8 @@ def _validate_image(image: Mapping[str, Any], plan: _DockerPlan) -> Mapping[str,
     if labels is not None:
         if not isinstance(labels, dict) or any(not isinstance(key, str) or not isinstance(value, str) for key, value in labels.items()):
             raise DockerBackendError("Docker image labels are invalid")
-        if any(key.startswith("localgpt.") for key in labels):
-            raise DockerBackendError("Docker image may not predeclare managed Local GPT labels")
+        if any(key.startswith("agenticus-mechanicus.") for key in labels):
+            raise DockerBackendError("Docker image may not predeclare managed Agenticus Mechanicus labels")
     volumes = config.get("Volumes")
     declared = set()
     if volumes is not None:

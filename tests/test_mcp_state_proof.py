@@ -13,12 +13,12 @@ from py_laravel_supervisor.mcp_state_proof import challenge, initialization_arch
 def original():
     return {'installation_id': 'instance-original', 'state_domain_id': 'workspace-a-memory', 'owner_scope': 'workspace',
             'owner_key': 'workspace-a', 'generation': 4, 'engine_id': 'engine-original',
-            'volume_name': 'localgpt-mcp-state-' + 'a' * 48, 'helper_image_id': 'sha256:' + 'b' * 64,
+            'volume_name': 'agenticus-mechanicus-mcp-state-' + 'a' * 48, 'helper_image_id': 'sha256:' + 'b' * 64,
             'helper_config_sha256': 'c' * 64, 'verifier_sha256': 'd' * 64, 'nonce': 'e' * 64}
 
 
 def good(context):
-    return json.dumps({'schema': 'localgpt.mcp-state-proof.v1', 'nonce': context['nonce'],
+    return json.dumps({'schema': 'agenticus-mechanicus.mcp-state-proof.v1', 'nonce': context['nonce'],
         'context_sha256': hashlib.sha256(challenge(context)).hexdigest(), 'uid': 65532, 'gid': 65532,
         'state_domain_id': context['state_domain_id'], 'generation': context['generation'],
         'directory_mode': '0700', 'write_read_delete': True}, separators=(',', ':')).encode()
@@ -31,7 +31,7 @@ class StateProofRecipeTests(unittest.TestCase):
         self.assertEqual((one, digest), initialization_archive(context))
         with tarfile.open(fileobj=io.BytesIO(one), mode='r:') as archive:
             members = archive.getmembers()
-            self.assertEqual(['.', './.localgpt-state-owner.json'], [member.name for member in members])
+            self.assertEqual(['.', './.agenticus-mechanicus-state-owner.json'], [member.name for member in members])
             self.assertTrue(members[0].isdir()); self.assertTrue(members[1].isfile())
             for member in members:
                 self.assertEqual(65532, member.uid); self.assertEqual(65532, member.gid)
@@ -48,7 +48,7 @@ class StateProofRecipeTests(unittest.TestCase):
         context = original()
         raw = stdin_request(context)
         self.assertLessEqual(len(raw), 256)
-        self.assertEqual({'schema': 'localgpt.mcp-state-proof.request.v1',
+        self.assertEqual({'schema': 'agenticus-mechanicus.mcp-state-proof.request.v1',
             'context_sha256': hashlib.sha256(challenge(context)).hexdigest()}, json.loads(raw))
         self.assertNotIn(context['owner_key'].encode(), raw)
 
@@ -58,7 +58,7 @@ class StateProofRecipeTests(unittest.TestCase):
         self.assertTrue(receipt['write_read_delete'])
         self.assertNotIn('writable_ready', receipt)
         for key, value in {'installation_id':'other', 'state_domain_id':'other', 'owner_scope':'global', 'owner_key':'other',
-            'generation':5, 'engine_id':'other', 'volume_name':'localgpt-mcp-state-'+'f'*48,
+            'generation':5, 'engine_id':'other', 'volume_name':'agenticus-mechanicus-mcp-state-'+'f'*48,
             'helper_image_id':'sha256:'+'f'*64, 'helper_config_sha256':'f'*64, 'verifier_sha256':'f'*64, 'nonce':'f'*64}.items():
             with self.subTest(key=key), self.assertRaises(StateProofRejected):
                 verify_receipt(good(context), {**context, key:value})

@@ -22,7 +22,7 @@ from py_laravel_supervisor.windows import create_job, spawn_process
 IMAGE_ID = "sha256:" + "a" * 64
 CONTAINER_ID = "b" * 64
 ENGINE_ID = "fixture-engine-01"
-CONTAINER_NAME = "localgpt-mcp-" + "c" * 48
+CONTAINER_NAME = "agenticus-mechanicus-mcp-" + "c" * 48
 ENDPOINT = "npipe:////./pipe/dockerDesktopLinuxEngine"
 
 
@@ -40,11 +40,11 @@ def image_config(*, volumes=None):
 def managed_labels(config, plan):
     labels = dict(config.get("Labels") or {})
     labels.update({
-        "localgpt.managed": "true",
-        "localgpt.installation_id": plan["installation_id"],
-        "localgpt.subject_id": plan["subject_id"],
-        "localgpt.pin_id": plan["pin_id"],
-        "localgpt.incarnation_id": plan["incarnation_id"],
+        "agenticus-mechanicus.managed": "true",
+        "agenticus-mechanicus.installation_id": plan["installation_id"],
+        "agenticus-mechanicus.subject_id": plan["subject_id"],
+        "agenticus-mechanicus.pin_id": plan["pin_id"],
+        "agenticus-mechanicus.incarnation_id": plan["incarnation_id"],
     })
     return labels
 
@@ -329,7 +329,7 @@ class DockerBackendTest(unittest.TestCase):
             **self.plan,
             "defaults_hash": mcp_docker._defaults_hash(config),
             "state_volume": {
-                "name": "localgpt-mcp-state-" + "d" * 48,
+                "name": "agenticus-mechanicus-mcp-state-" + "d" * 48,
                 "state_domain": "workspace-state-01",
                 "scope": "workspace",
                 "owner_key": "workspace-01",
@@ -402,7 +402,7 @@ class DockerBackendTest(unittest.TestCase):
              patch.object(mcp_docker, "job_active_processes", return_value=0), \
              patch.object(mcp_docker, "close_handle"):
             owned = launch_docker(dict(self.plan))
-            fake.drift = {"Config": {"Labels": {"localgpt.managed": "false"}}}
+            fake.drift = {"Config": {"Labels": {"agenticus-mechanicus.managed": "false"}}}
             with self.assertRaises(DockerRecoveryRequired) as captured:
                 owned.terminate_tree()
             self.assertFalse(captured.exception.retryable)
@@ -452,7 +452,7 @@ class DockerBackendTest(unittest.TestCase):
                     mcp_docker._validate_state_env(reserved)
 
         state = mcp_docker._StateVolume(
-            name="localgpt-mcp-state-" + "9" * 48,
+            name="agenticus-mechanicus-mcp-state-" + "9" * 48,
             state_domain="workspace-state-01",
             scope="workspace",
             owner_key="workspace-01",
@@ -491,7 +491,7 @@ class DockerBackendTest(unittest.TestCase):
         )
 
     def test_prepare_state_real_cli_surface_is_volume_only_and_never_uses_copy_exec_or_container_start(self):
-        volume_name = "localgpt-mcp-state-" + "7" * 48
+        volume_name = "agenticus-mechanicus-mcp-state-" + "7" * 48
         state_plan = {
             "docker_binary": str(self.binary),
             "engine_endpoint": ENDPOINT,
@@ -505,11 +505,11 @@ class DockerBackendTest(unittest.TestCase):
             "timeout_seconds": 5,
         }
         labels = {
-            "localgpt.managed": "true",
-            "localgpt.installation_id": "installation-01",
-            "localgpt.state_domain": "workspace-state-01",
-            "localgpt.scope": "workspace",
-            "localgpt.owner_key": "workspace-01",
+            "agenticus-mechanicus.managed": "true",
+            "agenticus-mechanicus.installation_id": "installation-01",
+            "agenticus-mechanicus.state_domain": "workspace-state-01",
+            "agenticus-mechanicus.scope": "workspace",
+            "agenticus-mechanicus.owner_key": "workspace-01",
         }
         engine = json.dumps({"ID": ENGINE_ID, "OSType": "linux"}).encode("utf-8")
         volume = json.dumps([{
@@ -551,7 +551,7 @@ class DockerBackendTest(unittest.TestCase):
             "engine_endpoint": ENDPOINT,
             "engine_id": ENGINE_ID,
             "installation_id": "installation-01",
-            "volume_name": "localgpt-mcp-state-" + "6" * 48,
+            "volume_name": "agenticus-mechanicus-mcp-state-" + "6" * 48,
             "state_domain": "workspace-state-01",
             "scope": "workspace",
             "owner_key": "workspace-01",
@@ -568,7 +568,7 @@ class DockerBackendTest(unittest.TestCase):
             "engine_endpoint": ENDPOINT,
             "engine_id": ENGINE_ID,
             "installation_id": "installation-01",
-            "volume_name": "localgpt-mcp-state-" + "f" * 48,
+            "volume_name": "agenticus-mechanicus-mcp-state-" + "f" * 48,
             "state_domain": "workspace-state-01",
             "scope": "workspace",
             "owner_key": "workspace-01",
@@ -585,11 +585,11 @@ class DockerBackendTest(unittest.TestCase):
         self.assertEqual("workspace-01", result.owner_key)
         self.assertEqual(["info", "volume_name_absent", "info", "volume_create", "info", "volume_inspect"], fake.events)
         self.assertEqual({
-            "localgpt.managed": "true",
-            "localgpt.installation_id": "installation-01",
-            "localgpt.state_domain": "workspace-state-01",
-            "localgpt.scope": "workspace",
-            "localgpt.owner_key": "workspace-01",
+            "agenticus-mechanicus.managed": "true",
+            "agenticus-mechanicus.installation_id": "installation-01",
+            "agenticus-mechanicus.state_domain": "workspace-state-01",
+            "agenticus-mechanicus.scope": "workspace",
+            "agenticus-mechanicus.owner_key": "workspace-01",
         }, fake.created_volume["labels"])
 
     def test_prepare_state_ambiguous_create_is_nonretryable_and_never_adopts(self):
@@ -598,7 +598,7 @@ class DockerBackendTest(unittest.TestCase):
             "engine_endpoint": ENDPOINT,
             "engine_id": ENGINE_ID,
             "installation_id": "installation-01",
-            "volume_name": "localgpt-mcp-state-" + "1" * 48,
+            "volume_name": "agenticus-mechanicus-mcp-state-" + "1" * 48,
             "state_domain": "global-state-01",
             "scope": "global",
             "owner_key": "global-01",
@@ -623,7 +623,7 @@ class DockerBackendTest(unittest.TestCase):
             **self.plan,
             "defaults_hash": mcp_docker._defaults_hash(config),
             "state_volume": {
-                "name": "localgpt-mcp-state-" + "2" * 48,
+                "name": "agenticus-mechanicus-mcp-state-" + "2" * 48,
                 "state_domain": "workspace-state-01",
                 "scope": "workspace",
                 "owner_key": "workspace-01",

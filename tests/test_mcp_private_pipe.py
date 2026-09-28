@@ -12,7 +12,7 @@ from py_laravel_supervisor.windows import WindowsProcessError
 @unittest.skipUnless(os.name == 'nt', 'Windows private IPC')
 class PrivateMcpPipeTest(unittest.TestCase):
     def setUp(self):
-        self.name = r'\\.\pipe\LocalGptMcp-' + secrets.token_hex(32)
+        self.name = r'\\.\pipe\AgenticusMechanicusMcp-' + secrets.token_hex(32)
         self.server = PrivatePipe(self.name, server=True)
         self.addCleanup(self.server.close)
         self.failures = []

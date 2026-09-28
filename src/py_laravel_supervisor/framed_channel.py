@@ -15,6 +15,13 @@ from .duplex import DuplexChannel
 from .windows import ManagedWindowsProcess, WindowsProcessError
 
 
+class FramedChannelError(WindowsProcessError):
+    """Closed diagnostic kind, independent of provider stderr or frame contents."""
+    def __init__(self, kind: str):
+        self.failure_kind = kind
+        super().__init__(kind)
+
+
 def _pipe_available(fd: int) -> int | None:
     """Nonblocking kernel observation; None means the original writer is gone."""
     import ctypes
@@ -100,8 +107,16 @@ class FramedStdioChannel(DuplexChannel):
             raise WindowsProcessError('owned channel already has an active operation')
 
     def _assert_usable(self) -> None:
-        if self._closed or self._failed.is_set() or not self.process.process_handle or self.process.poll() is not None:
-            raise WindowsProcessError('owned channel is closed or failed')
+        if not self.process.process_handle or self.process.poll() is not None:
+            raise FramedChannelError('process-exit')
+        if self._closed or self._failed.is_set():
+            raise FramedChannelError('pipe-closed')
+
+    def _check_deadline(self, deadline: float) -> None:
+        if self._failed.is_set():
+            raise FramedChannelError('pipe-closed')
+        if time.monotonic() >= deadline:
+            raise FramedChannelError('timeout')
 
     def assert_usable(self) -> None:
         self._acquire()
@@ -119,7 +134,7 @@ class FramedStdioChannel(DuplexChannel):
             self._assert_usable()
             with self._buffer_lock:
                 if self._pending_bytes != 0 or not self._frames.empty() or _pipe_available(self.process.stdout_fd) != 0:
-                    raise WindowsProcessError('owned channel is not idle')
+                    raise FramedChannelError('unexpected-output')
         except WindowsProcessError:
             self.close()
             raise
@@ -162,7 +177,7 @@ class FramedStdioChannel(DuplexChannel):
                     continue
                 self._check_deadline(deadline)
                 if frame is None:
-                    raise WindowsProcessError('owned channel closed before a complete frame')
+                    raise FramedChannelError('pipe-closed')
                 return frame
         except WindowsProcessError:
             self.close()

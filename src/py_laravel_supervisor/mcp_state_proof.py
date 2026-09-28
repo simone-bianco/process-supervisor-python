@@ -15,14 +15,14 @@ import re
 import tarfile
 from typing import Any
 
-SCHEMA = 'localgpt.mcp-state-proof.v1'
+SCHEMA = 'agenticus-mechanicus.mcp-state-proof.v1'
 UID = GID = 65532
 ROOT_MODE = 0o700
 MAX_RECEIPT = 1024
 _HEX = re.compile(r'[a-f0-9]{64}\Z')
 _DIGEST = re.compile(r'sha256:[a-f0-9]{64}\Z')
 _IDENTIFIER = re.compile(r'[A-Za-z0-9][A-Za-z0-9._:-]{0,127}\Z')
-_VOLUME = re.compile(r'localgpt-mcp-state-[a-f0-9]{48}\Z')
+_VOLUME = re.compile(r'agenticus-mechanicus-mcp-state-[a-f0-9]{48}\Z')
 _FIELDS = frozenset({'installation_id', 'state_domain_id', 'owner_scope', 'owner_key', 'generation',
                      'engine_id', 'volume_name', 'helper_image_id', 'helper_config_sha256', 'verifier_sha256', 'nonce'})
 
@@ -68,7 +68,7 @@ def challenge(context: dict[str, Any]) -> bytes:
 def stdin_request(context: dict[str, Any]) -> bytes:
     """The fixed helper command accepts no argv overrides; send only this bounded public request."""
     marker = challenge(context)
-    return json.dumps({'schema': 'localgpt.mcp-state-proof.request.v1',
+    return json.dumps({'schema': 'agenticus-mechanicus.mcp-state-proof.request.v1',
         'context_sha256': hashlib.sha256(marker).hexdigest()}, separators=(',', ':')).encode('ascii') + b'\n'
 
 
@@ -87,7 +87,7 @@ def initialization_archive(context: dict[str, Any]) -> tuple[bytes, str]:
         directory.mode = ROOT_MODE
         directory.uid = UID; directory.gid = GID; directory.mtime = 0
         output.addfile(directory)
-        file = tarfile.TarInfo('./.localgpt-state-owner.json')
+        file = tarfile.TarInfo('./.agenticus-mechanicus-state-owner.json')
         file.mode = 0o400; file.uid = UID; file.gid = GID; file.mtime = 0; file.size = len(marker)
         output.addfile(file, io.BytesIO(marker))
     return archive.getvalue(), hashlib.sha256(marker).hexdigest()

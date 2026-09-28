@@ -8,7 +8,7 @@ class DesiredManifestTest(unittest.TestCase):
         manifest = DesiredManifest.from_mapping(
             {
                 "schema_version": 1,
-                "installation_id": "local-gpt-installation-01",
+                "installation_id": "agenticus-mechanicus-installation-01",
                 "revision": 3,
                 "enabled": True,
                 "generated_at": "2026-08-31T20:00:00Z",
@@ -52,12 +52,12 @@ class DesiredManifestTest(unittest.TestCase):
         )
 
     def test_rejects_privileged_child_environment_keys(self) -> None:
-        for key in ["OPENAI_API_KEY", "LOCAL_GPT_API_TOKEN", "DB_PASSWORD", "REVERB_APP_SECRET"]:
+        for key in ["OPENAI_API_KEY", "AGENTICUS_MECHANICUS_API_TOKEN", "DB_PASSWORD", "REVERB_APP_SECRET"]:
             with self.subTest(key=key), self.assertRaises(ContractError):
                 DesiredManifest.from_mapping(
                     {
                         "schema_version": 1,
-                        "installation_id": "local-gpt-installation-01",
+                        "installation_id": "agenticus-mechanicus-installation-01",
                         "revision": 0,
                         "enabled": True,
                         "generated_at": "now",
@@ -75,7 +75,7 @@ class DesiredManifestTest(unittest.TestCase):
             DesiredManifest.from_mapping(
                 {
                     "schema_version": 1,
-                    "installation_id": "local-gpt-installation-01",
+                    "installation_id": "agenticus-mechanicus-installation-01",
                     "revision": 0,
                     "enabled": True,
                     "generated_at": "now",
@@ -106,7 +106,7 @@ class DesiredManifestTest(unittest.TestCase):
             DesiredManifest.from_mapping(
                 {
                     "schema_version": 1,
-                    "installation_id": "local-gpt-installation-01",
+                    "installation_id": "agenticus-mechanicus-installation-01",
                     "revision": 0,
                     "enabled": True,
                     "generated_at": "now",

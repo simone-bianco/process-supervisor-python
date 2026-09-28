@@ -18,7 +18,7 @@ from py_laravel_supervisor.windows import WindowsProcessError
 class PrivateExchangeTests(unittest.TestCase):
     def setUp(self):
         self.original = {'token': secrets.token_hex(32), 'binding': secrets.token_hex(32), 'sequence': 3}
-        self.name = r'\\.\pipe\LocalGptMcp-' + secrets.token_hex(32)
+        self.name = r'\\.\pipe\AgenticusMechanicusMcp-' + secrets.token_hex(32)
         self.sent = threading.Event()
         self.completed = threading.Event()
         self.result = []

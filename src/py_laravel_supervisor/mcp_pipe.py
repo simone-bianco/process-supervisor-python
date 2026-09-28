@@ -27,7 +27,7 @@ class PrivatePipe:
     MAX_PACKET = 2 * 1024 * 1024
 
     def __init__(self, name: str, *, server: bool, server_pid: int | None = None):
-        if os.name != 'nt' or re.fullmatch(r'\\\\\.\\pipe\\LocalGptMcp-[a-f0-9]{64}', name) is None:
+        if os.name != 'nt' or re.fullmatch(r'\\\\\.\\pipe\\AgenticusMechanicusMcp-[a-f0-9]{64}', name) is None:
             raise WindowsProcessError('invalid owned local pipe')
         self.name = name
         self.server = server

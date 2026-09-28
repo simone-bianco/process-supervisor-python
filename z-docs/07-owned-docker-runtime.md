@@ -20,7 +20,7 @@ Required keys are exactly:
 - `engine_id`: frozen local engine identity;
 - `image_id`: `sha256:<64 lowercase hex>`;
 - `defaults_hash`: SHA-256 of the raw Docker image `Config` represented as UTF-8 canonical JSON with recursive sorted keys, compact `,` / `:` separators, `ensure_ascii=false` and NaN forbidden;
-- `container_name`: `localgpt-mcp-<48 lowercase hex>`;
+- `container_name`: `agenticus-mechanicus-mcp-<48 lowercase hex>`;
 - `installation_id`, `subject_id`, `pin_id`, `incarnation_id`: frozen server-owned opaque identities;
 - `working_directory`: canonical absolute existing private CLI-home/scratch directory;
 - `timeout_seconds`: finite `> 0` and `<= 60`.
@@ -29,7 +29,7 @@ Only two additional keys are recognized: `state_volume` and `state_env`. A state
 
 `spawn` accepts only a reachable local Linux Docker engine whose current ID equals `engine_id`. It never starts Docker Desktop/the daemon, pulls, uses `docker run`, executes arbitrary commands, prunes, deletes, adopts existing objects or reads ambient Docker context/config. Every CLI command passes the frozen `--host` and uses an exact private environment.
 
-The image is inspected by immutable ID before create. The complete image `Config` must reproduce `defaults_hash`; image labels may not predeclare `localgpt.*`; persistent image volumes outside `/mcp-state` are rejected, and `/mcp-state` itself requires a state plan (currently blocked as described below).
+The image is inspected by immutable ID before create. The complete image `Config` must reproduce `defaults_hash`; image labels may not predeclare `agenticus-mechanicus.*`; persistent image volumes outside `/mcp-state` are rejected, and `/mcp-state` itself requires a state plan (currently blocked as described below).
 
 Container creation is separate from start and enforces image ID directly, `--pull never`, network `none`, read-only root, UID/GID `65532:65532`, `cap-drop=ALL`, `no-new-privileges`, restart `no`, disabled healthcheck, stdin open without TTY, `log-driver=none`, no host binds/ports/devices and a bounded `/tmp` tmpfs. Managed installation/subject/pin/incarnation labels are exact. Effective inspect is verified while stopped and again immediately before the owned `docker container start --attach --interactive <original-id>` CLI is created inside its exact Windows Job Object.
 
@@ -39,9 +39,9 @@ Container creation is separate from start and enforces image ID directly, `--pul
 
 `prepare_state(plan)` is explicit identity provisioning, not proof that the volume is writable by the MCP runtime.
 
-Its exact required keys are `docker_binary`, `engine_endpoint`, `engine_id`, `installation_id`, `volume_name`, `state_domain`, `scope`, `owner_key`, `working_directory`, `timeout_seconds`. `volume_name` is restricted to `localgpt-mcp-state-<48 lowercase hex>`, `scope` is `global|workspace`, and all values are server-owned.
+Its exact required keys are `docker_binary`, `engine_endpoint`, `engine_id`, `installation_id`, `volume_name`, `state_domain`, `scope`, `owner_key`, `working_directory`, `timeout_seconds`. `volume_name` is restricted to `agenticus-mechanicus-mcp-state-<48 lowercase hex>`, `scope` is `global|workspace`, and all values are server-owned.
 
-The operation proves the name is absent, then performs exactly one `docker volume create --driver local` with no driver options and exact labels: `localgpt.managed=true`, installation ID, state domain, scope and owner key. Post-create inspect must prove the same local-volume identity. Ambiguous create is retained as non-retryable recovery: the backend never retries, adopts or deletes the object.
+The operation proves the name is absent, then performs exactly one `docker volume create --driver local` with no driver options and exact labels: `agenticus-mechanicus.managed=true`, installation ID, state domain, scope and owner key. Post-create inspect must prove the same local-volume identity. Ambiguous create is retained as non-retryable recovery: the backend never retries, adopts or deletes the object.
 
 The result is intentionally:
 
