@@ -44,6 +44,16 @@ def main(argv: list[str] | None = None) -> int:
                 "nested_job_list_supported": supported,
                 "minimum_windows_contract": "Windows 10 / Windows Server 2016",
             }, 0 if supported else 2)
+        # No runtime directory, ownership record or input read may precede
+        # platform qualification. The Linux backend is not implemented yet.
+        if not _windows_runtime_supported():
+            return _emit({
+                "ok": False,
+                "error": {
+                    "code": "UNSUPPORTED_PLATFORM",
+                    "message": "No qualified process supervisor backend is available on this platform.",
+                },
+            }, 2)
         if args.command == "resident":
             resident_runtime = SupervisorResident(
                 runtime_root=args.runtime_root,

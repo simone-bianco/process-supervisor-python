@@ -48,7 +48,7 @@ The distribution name and console command are `process-supervisor-python`. The i
 process-supervisor-python doctor --runtime-root ./runtime
 ```
 
-The current v1 runtime is intentionally Windows-first. `doctor` fails closed on unsupported hosts.
+The supported process-ownership backend is Windows only; this package is Windows development instrumentation. `doctor` fails closed on unsupported hosts, and every runtime CLI command returns `UNSUPPORTED_PLATFORM` before constructing a runtime store, reading desired input, or changing ownership. Production Unix/Linux deployments do not use this supervisor and instead run native Laravel `queue:work`, `schedule:run`, and `reverb:start` under standard deployment management.
 
 ## Closed CLI
 
